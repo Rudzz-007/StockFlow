@@ -1,0 +1,30 @@
+* { box-sizing: border-box }
+body { margin: 0; color: #172b32; background: #f5f7f8; font: 15px system-ui }
+header { background: #102e34; color: white; padding: 18px max(5%, calc(50% - 490px)); display: flex; justify-content: space-between; align-items: center }
+b { font-size: 21px; letter-spacing: -1px }
+i { color: #58e6c6; margin-right: 5px }
+small { color: #b7d9d7 }
+main { width: min(90%, 980px); margin: 38px auto }
+h1 { font-size: 34px; letter-spacing: -1.5px }
+section { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px }
+button, input, article { border: 1px solid #dae2e5; background: white; border-radius: 12px; font: inherit }
+button { padding: 16px; text-align: left; color: inherit; cursor: pointer }
+button:hover { border-color: #008978 }
+button[aria-pressed=true] { background: #00695c; color: white }
+strong { display: block; font-size: 28px; margin-top: 6px }
+input { margin: 24px 0 12px; padding: 13px 16px; width: min(100%, 340px) }
+article { overflow: auto }
+table { width: 100%; border-collapse: collapse; white-space: nowrap }
+th, td { text-align: left; padding: 14px 20px; font-variant-numeric: tabular-nums }
+th { background: #edf2f3; font-size: 13px; color: #435c64 }
+td { border-top: 1px solid #edf1f3; font-weight: 500 }
+code { display: block; color: #60757e; margin-top: 4px; font-size: 12px }
+span { background: #d9f5eb; color: #00604a; padding: 5px 10px; border-radius: 20px; font-size: 13px }
+[data-status="Low stock"] { background: #fff1d4; color: #854d00 }
+[data-status="Out of stock"] { background: #ffe6e7; color: #a32637 }
+p { text-align: center; padding: 12px }
+@media (max-width: 640px) {
+  section { grid-template-columns: repeat(2, 1fr) }
+  th, td { padding: 12px 10px }
+  input { width: 100% }
+}
