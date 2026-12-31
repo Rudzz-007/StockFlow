@@ -1,10 +1,10 @@
 # StockFlow
 
-A small inventory dashboard for checking which products need restocking. React and TypeScript display six sample products from FastAPI. Search by product name or SKU, or select a stock status to filter the table. Summary counts always reflect the full inventory.
+StockFlow helps a shop owner manage stock, record sales and explore demand estimates. Each account has a separate inventory. The React and TypeScript frontend calls a FastAPI backend with SQLAlchemy and PostgreSQL support.
 
-## Run locally
+## Try it locally
 
-Use Python 3.12 and Node.js 24. Open two terminals in the repository root.
+Use Python 3.12 and Node.js 24 in two terminals from the repository root.
 
 ### API
 
@@ -18,7 +18,7 @@ python -m unittest
 python -m uvicorn main:app --reload
 ```
 
-Open [API docs](http://127.0.0.1:8000/docs) to try GET /api/products.
+The API uses a local SQLite file by default. To use Neon, set the backend process environment variable `DATABASE_URL` to the PostgreSQL connection string from the dedicated StockFlow project before starting Uvicorn. Keep the TLS parameters. Never commit the URL or expose it to Vite. The API creates four tables on first startup. Switching databases leaves the original data in place and does not copy it.
 
 ### Dashboard
 
@@ -28,12 +28,36 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The development server forwards /api requests to port 8000. Run `npm run build` to type-check and bundle the frontend.
+Open the URL printed by Vite. Its development proxy forwards /api requests to port 8000. Run `npm run build` for type checking and a production bundle. A deployed frontend needs a reverse proxy for /api.
 
-## Stock rules
+1. Create an account. Use a separate demo account if you want to explore sample data.
+2. Choose **Load sample inventory** in an empty account to add six products with 56 days of synthetic sales.
+3. Choose **Analyze sales** to see demand estimates, yesterday’s anomalies and relative sales pace for the entire inventory.
+4. Use **Sell** to record a sale. **Edit** adjusts stock without recording sales. Deleting a product removes its sales history.
 
-Zero units means out of stock. A positive quantity at or below the reorder threshold means low stock. All other products are in stock.
+## API and storage
 
-## Project scope
+[Interactive API docs](http://127.0.0.1:8000/docs) are available locally. Register or sign in with a username and password. Send the returned token in the Authorization header as `Bearer <token>`. The dashboard keeps this token in session storage. Sign-out revokes it. Sessions expire after 12 hours.
 
-This first version is read-only and runs without credentials. Planned work includes PostgreSQL persistence, stock adjustments and sales history, followed by demand forecasting, anomaly detection and product segmentation.
+| Endpoint | Purpose |
+| --- | --- |
+| POST /api/register, /api/login, /api/logout | Account and session management |
+| GET or POST /api/products | List or create products |
+| PUT or DELETE /api/products/{id}?version=N | Change or remove a product using its current version |
+| POST /api/products/{id}/sales?version=N | Decrease stock and record units sold in one transaction |
+| POST /api/demo | Seed an empty inventory |
+| GET /api/insights | Train models on demand and return estimates |
+
+Zero units means out of stock. A positive quantity at or below the reorder threshold means low stock. Stale edits and overselling return HTTP 409. Refresh before retrying.
+
+## Model assumptions
+
+Models use the last 28–56 complete UTC days since product creation, including at least one sale. Missing days count as zero, so stockouts and unrecorded sales can bias estimates. Today's sales enter the models tomorrow.
+
+| Model | Output |
+| --- | --- |
+| XGBoost regression | Seven-day total from recursive daily predictions using weekday, one-day and seven-day lags, and a weekly average |
+| Isolation Forest | Flags yesterday’s sales volume within the recent window using a 5% contamination setting |
+| K-Means | Groups products by standardized average daily sales and variability, then ranks groups by mean volume. Requires three distinct profiles |
+
+This is a development version for small inventories. Model behavior is tested on synthetic data. Accuracy on real stores is unknown. Before public deployment, add rate limiting, operational monitoring, versioned database migrations and background model jobs.
