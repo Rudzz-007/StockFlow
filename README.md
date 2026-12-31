@@ -61,3 +61,17 @@ Models use the last 28–56 complete UTC days since product creation, including 
 | K-Means | Groups products by standardized average daily sales and variability, then ranks groups by mean volume. Requires three distinct profiles |
 
 This is a development version for small inventories. Model behavior is tested on synthetic data. Accuracy on real stores is unknown. Before public deployment, add rate limiting, operational monitoring, versioned database migrations and background model jobs.
+
+## Render
+
+Deploy the repository root as one Python web service. Set Python to 3.12 and Node.js to 24. Use the following build and start commands.
+
+```sh
+pip install -r backend/requirements.txt && npm --prefix frontend ci --include=dev && npm --prefix frontend run build
+```
+
+```sh
+cd backend && python -m uvicorn hosted:app --host 0.0.0.0 --port "$PORT"
+```
+
+Use `/healthz` for Render's health check. With a missing, blank or placeholder `DATABASE_URL` (`PENDING_NEON_URL`), only a setup page and health status are served. Replace the placeholder in Render's Environment page with the StockFlow Neon PostgreSQL connection string, then save and deploy. Use the connection URL alone, without a command, quotes or variable name. The hosted entry point requires PostgreSQL. A ready status indicates schema initialization succeeded at startup.
